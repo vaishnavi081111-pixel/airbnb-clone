@@ -1,6 +1,13 @@
 
 import { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  useNavigate,
+} from "react-router-dom";
+
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import PropertyCard from "./components/PropertyCard";
@@ -8,6 +15,10 @@ import SearchBar from "./components/SearchBar";
 import CategoryBar from "./components/CategoryBar";
 import MyBookings from "./pages/MyBookings";
 import PropertyDetails from "./pages/PropertyDetails";
+import HostDashboard from "./pages/HostDashboard";
+import AddProperty from "./pages/AddProperty";
+
+import { useAuth } from "./context/AuthContext";
 import api from "./services/api";
 
 import "./App.css";
@@ -50,6 +61,9 @@ function getPropertyCategories(listing) {
 }
 
 function Home() {
+  const { user, logout, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -114,6 +128,11 @@ function Home() {
     setSearchFilters(filters);
   };
 
+  const handleLogout = () => {
+    logout();
+    navigate("/", { replace: true });
+  };
+
   const filteredProperties = properties.filter((property) => {
     const searchLocation =
       searchFilters?.location?.toLowerCase() || "";
@@ -141,7 +160,9 @@ function Home() {
   return (
     <div className="home-page">
       <header className="navbar">
-        <h2 className="logo">airbnb</h2>
+        <Link to="/" className="logo">
+          airbnb
+        </Link>
 
         <div className="nav-center">
           <span>Anywhere</span>
@@ -149,13 +170,54 @@ function Home() {
           <span>Add guests</span>
         </div>
 
-        <button
-          type="button"
-          className="login-button"
-          onClick={() => alert("Login page coming soon!")}
-        >
-          Log in
-        </button>
+        <div className="nav-right">
+          {isAuthenticated ? (
+            <>
+              {user?.role === "host" && (
+                <Link
+                  to="/host/dashboard"
+                  className="dashboard-nav-link"
+                >
+                  Host Dashboard
+                </Link>
+              )}
+
+              {user?.role === "guest" && (
+                <Link
+                  to="/my-bookings"
+                  className="dashboard-nav-link"
+                >
+                  My Bookings
+                </Link>
+              )}
+
+              <span className="nav-user-name">
+                Hi, {user?.name?.split(" ")[0]}
+              </span>
+
+              <button
+                type="button"
+                className="login-button"
+                onClick={handleLogout}
+              >
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="login-button">
+                Log in
+              </Link>
+
+              <Link
+                to="/register"
+                className="dashboard-nav-link"
+              >
+                Sign up
+              </Link>
+            </>
+          )}
+        </div>
       </header>
 
       <SearchBar onSearch={handleSearch} />
@@ -223,6 +285,7 @@ function Home() {
             <div className="no-results">
               <h3>Unable to load properties</h3>
               <p>{error}</p>
+
               <button
                 type="button"
                 onClick={() => window.location.reload()}
@@ -246,6 +309,7 @@ function Home() {
                 We couldn't find properties matching your search.
                 Try another destination or category.
               </p>
+
               <button type="button" onClick={clearFilters}>
                 Show all properties
               </button>
@@ -264,8 +328,10 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/listings/:id" element={<PropertyDetails />} />
         <Route path="/login" element={<Login />} />
-<Route path="/register" element={<Register />} />
+        <Route path="/register" element={<Register />} />
         <Route path="/my-bookings" element={<MyBookings />} />
+        <Route path="/host/dashboard" element={<HostDashboard />} />
+        <Route path="/host/add-property" element={<AddProperty />} />
       </Routes>
     </BrowserRouter>
   );

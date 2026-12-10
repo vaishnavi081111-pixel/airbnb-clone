@@ -26,17 +26,32 @@ function Login() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
     setError("");
     setLoading(true);
 
     try {
       const response = await api.post("/auth/login", formData);
 
-      login(response.data.token, response.data.user);
-      navigate("/");
+      const { token, user } = response.data;
+
+      if (!token || !user) {
+        throw new Error("Invalid login response from server.");
+      }
+
+      console.log("Login response:", response.data);
+      console.log("User role:", user.role);
+
+      // Save user and token
+      login(token, user);
+
+      // Both host and guest go to Home Page
+      navigate("/", { replace: true });
+
     } catch (err) {
       setError(
         err.response?.data?.message ||
+        err.message ||
         "Login failed. Please try again."
       );
     } finally {
@@ -48,12 +63,14 @@ function Login() {
     <div className="auth-page">
       <div className="auth-card">
         <h2>Welcome back</h2>
+
         <p className="auth-subtitle">
           Log in to continue your journey.
         </p>
 
         <form onSubmit={handleSubmit}>
           <label>Email address</label>
+
           <input
             type="email"
             name="email"
@@ -64,6 +81,7 @@ function Login() {
           />
 
           <label>Password</label>
+
           <input
             type="password"
             name="password"
@@ -73,7 +91,9 @@ function Login() {
             required
           />
 
-          {error && <p className="auth-error">{error}</p>}
+          {error && (
+            <p className="auth-error">{error}</p>
+          )}
 
           <button type="submit" disabled={loading}>
             {loading ? "Logging in..." : "Log in"}
