@@ -1,0 +1,369 @@
+
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import {
+  ArrowLeft,
+  MapPin,
+  Users,
+  BedDouble,
+  Bath,
+} from "lucide-react";
+import api from "../services/api";
+import { useAuth } from "../context/AuthContext";
+
+function getTodayDate() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function PropertyDetails() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
+
+  const [property, setProperty] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+  const [guestsCount, setGuestsCount] = useState(1);
+
+  const [bookingLoading, setBookingLoading] = useState(false);
+  const [bookingError, setBookingError] = useState("");
+  const [bookingSuccess, setBookingSuccess] = useState("");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchProperty = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get(`/listings/${id}`);
+
+        if (isMounted) {
+          setProperty(response.data.listing);
+        }
+      } catch (err) {
+        console.error("Error fetching property:", err);
+
+        if (isMounted) {
+          setError(
+            "This property could not be found. It may have been removed."
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchProperty();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [id]);
+
+  const nights =
+    checkIn && checkOut
+      ? Math.round(
+          (new Date(`${checkOut}T00:00:00`).getTime() -
+            new Date(`${checkIn}T00:00:00`).getTime()) /
+            (1000 * 60 * 60 * 24)
+        )
+      : 0;
+
+  const totalPrice =
+    nights > 0
+      ? nights * Number(property?.pricePerNight || 0)
+      : 0;
+
+  const handleBooking = async () => {
+    setBookingError("");
+    setBookingSuccess("");
+
+    if (!isAuthenticated) {
+      navigate("/login");
+      return;
+    }
+
+    if (user?.role !== "guest") {
+      setBookingError("Only guest accounts can book a property.");
+      return;
+    }
+
+    if (!checkIn || !checkOut) {
+      setBookingError("Please select check-in and check-out dates.");
+      return;
+    }
+
+    if (nights <= 0) {
+      setBookingError(
+        "Check-out date must be after check-in date."
+      );
+      return;
+    }
+
+    if (
+      guestsCount < 1 ||
+      guestsCount > Number(property.maxGuests)
+    ) {
+      setBookingError(
+        `Guests must be between 1 and ${property.maxGuests}.`
+      );
+      return;
+    }
+
+    try {
+      setBookingLoading(true);
+
+      const response = await api.post("/bookings", {
+        listingId: property._id || property.id,
+        checkIn,
+        checkOut,
+        guestsCount: Number(guestsCount),
+      });
+
+      setBookingSuccess(
+        response.data.message || "Booking created successfully!"
+      );
+
+      setCheckIn("");
+      setCheckOut("");
+      setGuestsCount(1);
+    } catch (err) {
+      console.error("Booking error:", err);
+
+      setBookingError(
+        err.response?.data?.message ||
+          "Booking failed. Please try again."
+      );
+    } finally {
+      setBookingLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="details-message">
+        <p>Loading property details...</p>
+      </div>
+    );
+  }
+
+  if (error || !property) {
+    return (
+      <div className="details-message">
+        <h2>Property not available</h2>
+        <p>{error || "Something went wrong."}</p>
+
+        <button onClick={() => navigate("/")}>
+          Back to home
+        </button>
+      </div>
+    );
+  }
+
+  const location = property.location || {};
+  const images = property.images || [];
+
+  return (
+    <div className="property-details-page">
+      <header className="details-navbar">
+        <button
+          className="back-button"
+          onClick={() => navigate("/")}
+        >
+          <ArrowLeft size={19} />
+          Back to stays
+        </button>
+
+        <h2 className="logo">airbnb</h2>
+      </header>
+
+      <main className="details-container">
+        <div className="details-title">
+          <h1>{property.title}</h1>
+
+          <p>
+            <MapPin size={17} />
+            {location.address}, {location.city}, {location.country}
+          </p>
+        </div>
+
+        <div className="details-image-grid">
+          {images.length > 0 ? (
+            images.slice(0, 5).map((image, index) => (
+              <img
+                key={index}
+                src={image}
+                alt={`${property.title} ${index + 1}`}
+                className={
+                  index === 0 ? "main-property-image" : ""
+                }
+              />
+            ))
+          ) : (
+            <div className="details-no-image">
+              No property images available
+            </div>
+          )}
+        </div>
+
+        <div className="details-content">
+          <section className="details-information">
+            <h2>
+              Entire {property.propertyType || "property"} hosted by{" "}
+              {property.host?.name || "Host"}
+            </h2>
+
+            <div className="property-features">
+              <span>
+                <Users size={18} />
+                {property.maxGuests} guests
+              </span>
+
+              <span>
+                <BedDouble size={18} />
+                {property.bedrooms} bedrooms
+              </span>
+
+              <span>
+                <Bath size={18} />
+                {property.bathrooms} bathrooms
+              </span>
+            </div>
+
+            <div className="details-divider" />
+
+            <h3>About this place</h3>
+
+            <p className="details-description">
+              {property.description}
+            </p>
+
+            {property.amenities?.length > 0 && (
+              <>
+                <div className="details-divider" />
+
+                <h3>What this place offers</h3>
+
+                <div className="amenities-list">
+                  {property.amenities.map((amenity, index) => (
+                    <span key={index}>{amenity}</span>
+                  ))}
+                </div>
+              </>
+            )}
+          </section>
+
+          <aside className="booking-card">
+            <h2>
+              ₹{Number(property.pricePerNight).toLocaleString("en-IN")}
+              <span> / night</span>
+            </h2>
+
+            <div className="booking-fields">
+              <label>
+                Check-in
+                <input
+                  type="date"
+                  value={checkIn}
+                  min={getTodayDate()}
+                  onChange={(e) => {
+                    setCheckIn(e.target.value);
+                    setBookingError("");
+                    setBookingSuccess("");
+                  }}
+                />
+              </label>
+
+              <label>
+                Check-out
+                <input
+                  type="date"
+                  value={checkOut}
+                  min={checkIn || getTodayDate()}
+                  onChange={(e) => {
+                    setCheckOut(e.target.value);
+                    setBookingError("");
+                    setBookingSuccess("");
+                  }}
+                />
+              </label>
+
+              <label>
+                Guests
+                <select
+                  value={guestsCount}
+                  onChange={(e) => {
+                    setGuestsCount(Number(e.target.value));
+                    setBookingError("");
+                    setBookingSuccess("");
+                  }}
+                >
+                  {Array.from(
+                    {
+                      length: Number(property.maxGuests) || 1,
+                    },
+                    (_, index) => index + 1
+                  ).map((count) => (
+                    <option key={count} value={count}>
+                      {count} {count === 1 ? "guest" : "guests"}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            {nights > 0 && (
+              <div className="booking-price-details">
+                <p>
+                  ₹
+                  {Number(property.pricePerNight).toLocaleString("en-IN")}
+                  {" × "}
+                  {nights} nights
+                </p>
+
+                <h3>
+                  Total: ₹{totalPrice.toLocaleString("en-IN")}
+                </h3>
+              </div>
+            )}
+
+            {bookingError && (
+              <p className="booking-error">{bookingError}</p>
+            )}
+
+            {bookingSuccess && (
+              <p className="booking-success">{bookingSuccess}</p>
+            )}
+
+            <button
+              type="button"
+              className="book-now-button"
+              onClick={handleBooking}
+              disabled={bookingLoading}
+            >
+              {bookingLoading ? "Booking..." : "Book Now"}
+            </button>
+
+            <p className="booking-note">
+              You won't be charged until your booking is confirmed.
+            </p>
+          </aside>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default PropertyDetails;
