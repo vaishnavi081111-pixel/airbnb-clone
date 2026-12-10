@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 
 function getTodayDate() {
   const today = new Date();
@@ -24,6 +25,7 @@ function PropertyDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
+  const { showToast } = useToast();
 
   const [property, setProperty] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -35,7 +37,6 @@ function PropertyDetails() {
 
   const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingError, setBookingError] = useState("");
-  const [bookingSuccess, setBookingSuccess] = useState("");
 
   useEffect(() => {
     let isMounted = true;
@@ -88,7 +89,6 @@ function PropertyDetails() {
 
   const handleBooking = async () => {
     setBookingError("");
-    setBookingSuccess("");
 
     if (!isAuthenticated) {
       navigate("/login");
@@ -96,19 +96,23 @@ function PropertyDetails() {
     }
 
     if (user?.role !== "guest") {
-      setBookingError("Only guest accounts can book a property.");
+      const message = "Only guest accounts can book a property.";
+      setBookingError(message);
+      showToast(message, "error");
       return;
     }
 
     if (!checkIn || !checkOut) {
-      setBookingError("Please select check-in and check-out dates.");
+      const message = "Please select check-in and check-out dates.";
+      setBookingError(message);
+      showToast(message, "error");
       return;
     }
 
     if (nights <= 0) {
-      setBookingError(
-        "Check-out date must be after check-in date."
-      );
+      const message = "Check-out date must be after check-in date.";
+      setBookingError(message);
+      showToast(message, "error");
       return;
     }
 
@@ -116,9 +120,9 @@ function PropertyDetails() {
       guestsCount < 1 ||
       guestsCount > Number(property.maxGuests)
     ) {
-      setBookingError(
-        `Guests must be between 1 and ${property.maxGuests}.`
-      );
+      const message = `Guests must be between 1 and ${property.maxGuests}.`;
+      setBookingError(message);
+      showToast(message, "error");
       return;
     }
 
@@ -132,8 +136,10 @@ function PropertyDetails() {
         guestsCount: Number(guestsCount),
       });
 
-      setBookingSuccess(
-        response.data.message || "Booking created successfully!"
+      showToast(
+        response.data.message ||
+          "Your trip has been booked successfully! Enjoy your stay.",
+        "success"
       );
 
       setCheckIn("");
@@ -142,10 +148,12 @@ function PropertyDetails() {
     } catch (err) {
       console.error("Booking error:", err);
 
-      setBookingError(
+      const message =
         err.response?.data?.message ||
-          "Booking failed. Please try again."
-      );
+        "Booking failed. Please try again.";
+
+      setBookingError(message);
+      showToast(message, "error");
     } finally {
       setBookingLoading(false);
     }
@@ -281,7 +289,6 @@ function PropertyDetails() {
                   onChange={(e) => {
                     setCheckIn(e.target.value);
                     setBookingError("");
-                    setBookingSuccess("");
                   }}
                 />
               </label>
@@ -295,7 +302,6 @@ function PropertyDetails() {
                   onChange={(e) => {
                     setCheckOut(e.target.value);
                     setBookingError("");
-                    setBookingSuccess("");
                   }}
                 />
               </label>
@@ -307,7 +313,6 @@ function PropertyDetails() {
                   onChange={(e) => {
                     setGuestsCount(Number(e.target.value));
                     setBookingError("");
-                    setBookingSuccess("");
                   }}
                 >
                   {Array.from(
@@ -341,10 +346,6 @@ function PropertyDetails() {
 
             {bookingError && (
               <p className="booking-error">{bookingError}</p>
-            )}
-
-            {bookingSuccess && (
-              <p className="booking-success">{bookingSuccess}</p>
             )}
 
             <button

@@ -82,9 +82,7 @@ function HostDashboard() {
           <div className="dashboard-empty">
             <h3>No properties listed yet</h3>
             <p>Start hosting by adding your first property.</p>
-            <button
-              onClick={() => navigate("/host/add-property")}
-            >
+            <button onClick={() => navigate("/host/add-property")}>
               Add your first property
             </button>
           </div>
@@ -112,6 +110,14 @@ function HostDashboard() {
                     onClick={() => navigate(`/listings/${listing._id}`)}
                   >
                     View property
+                  </button>
+
+                  <button
+                    onClick={() =>
+                      navigate(`/host/edit-property/${listing._id}`)
+                    }
+                  >
+                    Edit property
                   </button>
                 </div>
               </div>

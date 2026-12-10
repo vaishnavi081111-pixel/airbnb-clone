@@ -2,9 +2,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
+import { useToast } from "../context/ToastContext";
 
 function AddProperty() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   const [formData, setFormData] = useState({
     title: "",
@@ -66,6 +68,7 @@ function AddProperty() {
       Number(formData.pricePerNight) < 1
     ) {
       setError("Please fill in all required fields correctly.");
+      showToast("Please check the required fields.", "error");
       return;
     }
 
@@ -91,12 +94,14 @@ function AddProperty() {
 
       await api.post("/listings", listingData);
 
-      alert("Property added successfully!");
+      showToast("Your property has been published successfully!", "success");
       navigate("/host/dashboard");
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Could not add your property."
-      );
+      const message =
+        err.response?.data?.message || "Could not add your property.";
+
+      setError(message);
+      showToast(message, "error");
     } finally {
       setLoading(false);
     }

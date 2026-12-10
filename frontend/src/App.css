@@ -1357,3 +1357,419 @@ body {
     font-size: 12px;
   }
 }
+
+/* =====================================
+   PROPERTY DETAILS - IMPROVED DESIGN
+===================================== */
+
+.property-details-page {
+  background: #fff;
+  color: #222;
+}
+
+.details-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+.details-navbar .logo {
+  color: #ff385c;
+  font-size: 29px;
+  font-weight: 750;
+  letter-spacing: -1.5px;
+}
+
+.details-container {
+  max-width: 1180px;
+  margin: 42px auto;
+  padding: 0 28px;
+}
+
+.details-title h1 {
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 650;
+  letter-spacing: -0.8px;
+  margin-bottom: 12px;
+}
+
+.details-title p {
+  color: #555;
+  line-height: 1.6;
+}
+
+.details-image-grid {
+  margin-top: 28px;
+  gap: 10px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #f7f7f7;
+}
+
+.details-image-grid img {
+  transition: transform 0.3s ease;
+}
+
+.details-image-grid img:hover {
+  transform: scale(1.025);
+}
+
+.details-no-image {
+  min-height: 300px;
+  border-radius: 16px;
+}
+
+.details-content {
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.85fr);
+  align-items: start;
+  gap: 55px;
+  margin-top: 42px;
+}
+
+.details-information h2 {
+  font-size: 23px;
+  line-height: 1.5;
+  font-weight: 650;
+}
+
+.details-information h3 {
+  font-size: 19px;
+  font-weight: 650;
+  margin-top: 28px;
+}
+
+.property-features {
+  gap: 20px;
+  margin-top: 25px;
+}
+
+.property-features span {
+  padding: 12px 15px;
+  border: 1px solid #ededed;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 14px;
+  color: #444;
+}
+
+.details-divider {
+  background: #ebebeb;
+  margin: 30px 0;
+}
+
+.details-description {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #555;
+  margin-top: 12px;
+}
+
+.amenities-list {
+  gap: 12px;
+}
+
+.amenities-list span {
+  padding: 11px 17px;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  background: #fff;
+  color: #444;
+  transition: background 0.2s ease;
+}
+
+.amenities-list span:hover {
+  background: #f8f8f8;
+}
+
+/* Booking card */
+
+.booking-card {
+  position: sticky;
+  top: 100px;
+  border: 1px solid #e5e5e5;
+  border-radius: 18px;
+  padding: 27px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+}
+
+.booking-card h2 {
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.booking-fields {
+  gap: 17px;
+}
+
+.booking-fields label {
+  color: #333;
+  font-size: 13px;
+  gap: 9px;
+}
+
+.booking-fields input,
+.booking-fields select {
+  padding: 13px 14px;
+  border: 1px solid #dedede;
+  border-radius: 10px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.booking-fields input:focus,
+.booking-fields select:focus {
+  outline: none;
+  border-color: #ff385c;
+  box-shadow: 0 0 0 3px rgba(255, 56, 92, 0.1);
+}
+
+.booking-price-details {
+  border-top: 1px solid #eee;
+  padding-top: 18px;
+}
+
+.booking-price-details h3 {
+  font-size: 18px;
+  margin-top: 10px;
+}
+
+.book-now-button {
+  padding: 16px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #ff385c, #e31c5f);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.book-now-button:hover {
+  background: linear-gradient(135deg, #e31c5f, #d81750);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(227, 28, 95, 0.22);
+}
+
+.booking-note {
+  margin-top: 13px;
+}
+
+/* =====================================
+   EDIT PROPERTY FORM
+===================================== */
+
+.add-property-page {
+  background:
+    radial-gradient(circle at top left, #fff0f2, transparent 35%),
+    #f8f8f8;
+  padding: 55px 20px;
+}
+
+.add-property-container {
+  max-width: 760px;
+  padding: 42px;
+  border: 1px solid #ededed;
+  border-radius: 20px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.055);
+}
+
+.add-property-container h1 {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+
+.add-property-container > p {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.add-property-container .back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  color: #555;
+  transition: color 0.2s;
+}
+
+.add-property-container .back-button:hover {
+  color: #ff385c;
+}
+
+.property-form {
+  gap: 12px;
+}
+
+.property-form h3 {
+  color: #292929;
+  font-size: 18px;
+  margin-top: 28px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #eee;
+}
+
+.property-form > label,
+.property-form-row label {
+  color: #333;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.property-form input:not([type="checkbox"]),
+.property-form textarea,
+.property-form select {
+  min-height: 47px;
+  padding: 13px 14px;
+  border: 1px solid #dedede;
+  border-radius: 10px;
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.property-form textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.property-form input:focus,
+.property-form textarea:focus,
+.property-form select:focus {
+  border-color: #ff385c;
+  box-shadow: 0 0 0 3px rgba(255, 56, 92, 0.09);
+}
+
+.amenities-options {
+  gap: 12px;
+}
+
+.amenity-option {
+  padding: 13px;
+  border: 1px solid #ededed;
+  border-radius: 10px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.amenity-option:hover {
+  background: #fff5f6;
+  border-color: #ffc4ce;
+}
+
+.amenity-option input {
+  accent-color: #ff385c;
+  width: 16px;
+  height: 16px;
+}
+
+.submit-property-button {
+  min-height: 50px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #ff385c, #e31c5f);
+  box-shadow: 0 5px 14px rgba(255, 56, 92, 0.16);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.submit-property-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(255, 56, 92, 0.23);
+}
+
+/* =====================================
+   HOST PROPERTY CARD BUTTONS
+===================================== */
+
+.host-listing-card {
+  background: #fff;
+  border: 1px solid #ededed;
+  border-radius: 16px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.035);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.host-listing-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+}
+
+.host-listing-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.host-listing-info button {
+  min-width: 125px;
+  padding: 10px 16px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.host-listing-info button:hover {
+  background: #222;
+  color: #fff;
+  border-color: #222;
+}
+
+/* =====================================
+   RESPONSIVE PROPERTY PAGES
+===================================== */
+
+@media (max-width: 800px) {
+  .details-content {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .booking-card {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .details-container {
+    margin: 25px auto;
+    padding: 0 16px;
+  }
+
+  .details-image-grid {
+    border-radius: 12px;
+    grid-template-rows: 190px 110px;
+  }
+
+  .details-title h1 {
+    font-size: 24px;
+  }
+
+  .property-features {
+    gap: 10px;
+  }
+
+  .property-features span {
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .booking-card {
+    padding: 20px;
+  }
+
+  .add-property-page {
+    padding: 25px 12px;
+  }
+
+  .add-property-container {
+    padding: 25px 18px;
+    border-radius: 15px;
+  }
+
+  .add-property-container h1 {
+    font-size: 26px;
+  }
+
+  .amenities-options {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+}

@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Search } from "lucide-react";
+import { useToast } from "../context/ToastContext";
 
 function SearchBar({ onSearch }) {
   const [location, setLocation] = useState("");
@@ -8,21 +9,21 @@ function SearchBar({ onSearch }) {
   const [checkOut, setCheckOut] = useState("");
   const [guests, setGuests] = useState(1);
 
-  function handleSearch() {
-    console.log("Search button clicked");
+  const { showToast } = useToast();
 
+  function handleSearch() {
     if (checkIn && checkOut && checkOut <= checkIn) {
-      alert("Check-out must be after check-in.");
+      showToast("Check-out must be after check-in.", "error");
       return;
     }
 
     if (Boolean(checkIn) !== Boolean(checkOut)) {
-      alert("Please select both dates.");
+      showToast("Please select both check-in and check-out dates.", "error");
       return;
     }
 
     if (guests < 1 || guests > 16) {
-      alert("Guests must be between 1 and 16.");
+      showToast("Guests must be between 1 and 16.", "error");
       return;
     }
 

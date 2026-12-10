@@ -1,9 +1,16 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CalendarDays, MapPin, Users, XCircle } from "lucide-react";
+import {
+  CalendarDays,
+  MapPin,
+  Users,
+  XCircle,
+  AlertTriangle,
+} from "lucide-react";
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 
 function formatDate(date) {
   return new Date(date).toLocaleDateString("en-IN", {
@@ -16,11 +23,13 @@ function formatDate(date) {
 function MyBookings() {
   const navigate = useNavigate();
   const { user, isAuthenticated, authLoading } = useAuth();
+  const { showToast } = useToast();
 
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [cancellingId, setCancellingId] = useState(null);
+  const [bookingToCancel, setBookingToCancel] = useState(null);
 
   useEffect(() => {
     if (authLoading) return;
@@ -42,24 +51,29 @@ function MyBookings() {
         setBookings(response.data.bookings || []);
       } catch (err) {
         console.error("Error fetching bookings:", err);
-        setError(
+
+        const message =
           err.response?.data?.message ||
-            "Could not load your bookings. Please try again."
-        );
+          "Could not load your bookings. Please try again.";
+
+        setError(message);
+        showToast(message, "error");
       } finally {
         setLoading(false);
       }
     };
 
     fetchBookings();
-  }, [authLoading, isAuthenticated, user, navigate]);
+  }, [authLoading, isAuthenticated, user, navigate, showToast]);
 
-  const handleCancel = async (bookingId) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to cancel this booking?"
-    );
+  const handleCancel = (booking) => {
+    setBookingToCancel(booking);
+  };
 
-    if (!confirmed) return;
+  const confirmCancellation = async () => {
+    if (!bookingToCancel) return;
+
+    const bookingId = bookingToCancel._id;
 
     try {
       setCancellingId(bookingId);
@@ -76,13 +90,17 @@ function MyBookings() {
             : booking
         )
       );
+
+      setBookingToCancel(null);
+      showToast("Your booking has been cancelled successfully.", "success");
     } catch (err) {
       console.error("Cancellation error:", err);
 
-      setError(
-        err.response?.data?.message ||
-          "Could not cancel this booking."
-      );
+      const message =
+        err.response?.data?.message || "Could not cancel this booking.";
+
+      setError(message);
+      showToast(message, "error");
     } finally {
       setCancellingId(null);
     }
@@ -199,7 +217,7 @@ function MyBookings() {
                     {booking.status === "confirmed" && (
                       <button
                         className="cancel-booking-button"
-                        onClick={() => handleCancel(booking._id)}
+                        onClick={() => handleCancel(booking)}
                         disabled={cancellingId === booking._id}
                       >
                         <XCircle size={16} />
@@ -215,6 +233,51 @@ function MyBookings() {
           })}
         </div>
       </main>
+
+      {bookingToCancel && (
+        <div className="confirmation-overlay">
+          <div
+            className="confirmation-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cancel-dialog-title"
+          >
+            <div className="confirmation-icon">
+              <AlertTriangle size={28} />
+            </div>
+
+            <h2 id="cancel-dialog-title">Cancel this booking?</h2>
+
+            <p>
+              Are you sure you want to cancel your stay at{" "}
+              <strong>
+                {bookingToCancel.listing?.title || "this property"}
+              </strong>
+              ? This action cannot be undone.
+            </p>
+
+            <div className="confirmation-actions">
+              <button
+                type="button"
+                className="confirmation-keep-button"
+                onClick={() => setBookingToCancel(null)}
+                disabled={cancellingId !== null}
+              >
+                Keep booking
+              </button>
+
+              <button
+                type="button"
+                className="confirmation-delete-button"
+                onClick={confirmCancellation}
+                disabled={cancellingId !== null}
+              >
+                {cancellingId ? "Cancelling..." : "Yes, cancel"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

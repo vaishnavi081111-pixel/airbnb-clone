@@ -17,7 +17,7 @@ import MyBookings from "./pages/MyBookings";
 import PropertyDetails from "./pages/PropertyDetails";
 import HostDashboard from "./pages/HostDashboard";
 import AddProperty from "./pages/AddProperty";
-
+import EditProperty from "./pages/EditProperty";
 import { useAuth } from "./context/AuthContext";
 import api from "./services/api";
 
@@ -332,6 +332,12 @@ function App() {
         <Route path="/my-bookings" element={<MyBookings />} />
         <Route path="/host/dashboard" element={<HostDashboard />} />
         <Route path="/host/add-property" element={<AddProperty />} />
+        <Route path="/host/edit-property/:id" element={<EditProperty />} />
+        <Route path="/host/add-property" element={<AddProperty />} />
+        <Route
+  path="/host/edit-property/:id"
+  element={<EditProperty />}
+/>
       </Routes>
     </BrowserRouter>
   );
