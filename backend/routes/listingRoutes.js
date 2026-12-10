@@ -6,6 +6,7 @@ const router = express.Router();
 const {
   createListing,
   getAllListings,
+  getMyListings,
   getSingleListing,
   updateListing,
   deleteListing,
@@ -15,9 +16,13 @@ const { protect } = require("../middleware/authMiddleware");
 
 // PUBLIC ROUTES
 router.get("/", getAllListings);
-router.get("/:id", getSingleListing);
 
 // PROTECTED ROUTES
+router.get("/my-listings", protect, hostOnly, getMyListings);
+
+// SINGLE LISTING ROUTE
+router.get("/:id", getSingleListing);
+
 router.post("/", protect, hostOnly, createListing);
 router.put("/:id", protect, hostOnly, updateListing);
 router.delete("/:id", protect, hostOnly, deleteListing);

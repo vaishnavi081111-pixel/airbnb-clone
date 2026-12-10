@@ -202,3 +202,33 @@ module.exports = {
   updateListing,
   deleteListing,
 };
+
+// GET MY LISTINGS (LOGGED-IN HOST)
+const getMyListings = async (req, res) => {
+  try {
+    const listings = await Listing.find({
+      host: req.user._id,
+    }).sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: listings.length,
+      listings,
+    });
+  } catch (error) {
+    console.error("Get My Listings Error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch your listings",
+    });
+  }
+};
+
+module.exports = {
+  createListing,
+  getAllListings,
+  getMyListings,
+  getSingleListing,
+  updateListing,
+  deleteListing,
+};
