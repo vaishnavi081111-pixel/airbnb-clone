@@ -44,63 +44,68 @@ const createListing = async (req, res) => {
       bathrooms,
       amenities,
       host: req.user._id,
+      isActive: true,
     });
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: "Listing created successfully",
       listing,
     });
   } catch (error) {
     console.error("Create Listing Error:", error);
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to create listing",
     });
   }
 };
 
-// GET ALL LISTINGS
+// GET ALL ACTIVE LISTINGS
 const getAllListings = async (req, res) => {
   try {
-    const listings = await Listing.find()
+    const listings = await Listing.find({
+      isActive: { $ne: false },
+    })
       .populate("host", "name email")
       .sort({ createdAt: -1 });
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       count: listings.length,
       listings,
     });
   } catch (error) {
     console.error("Get Listings Error:", error);
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to fetch listings",
     });
   }
 };
 
-// GET SINGLE LISTING
+// GET SINGLE ACTIVE LISTING
 const getSingleListing = async (req, res) => {
   try {
-    const listing = await Listing.findById(req.params.id)
-      .populate("host", "name email");
+    const listing = await Listing.findOne({
+      _id: req.params.id,
+      isActive: { $ne: false },
+    }).populate("host", "name email");
 
     if (!listing) {
       return res.status(404).json({
         success: false,
-        message: "Listing not found",
+        message: "Listing not found or no longer available",
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       listing,
     });
   } catch (error) {
     console.error("Get Single Listing Error:", error);
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to fetch listing",
     });
@@ -112,10 +117,10 @@ const updateListing = async (req, res) => {
   try {
     const listing = await Listing.findById(req.params.id);
 
-    if (!listing) {
+    if (!listing || listing.isActive === false) {
       return res.status(404).json({
         success: false,
-        message: "Listing not found",
+        message: "Listing not found or inactive",
       });
     }
 
@@ -147,22 +152,101 @@ const updateListing = async (req, res) => {
 
     await listing.save();
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Listing updated successfully",
       listing,
     });
   } catch (error) {
     console.error("Update Listing Error:", error);
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to update listing",
     });
   }
 };
 
-// DELETE LISTING
+// GET MY ACTIVE LISTINGS
+const getMyListings = async (req, res) => {
+  try {
+    const listings = await Listing.find({
+      host: req.user._id,
+      isActive: { $ne: false },
+    }).sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: listings.length,
+      listings,
+    });
+  } catch (error) {
+    console.error("Get My Listings Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch your listings",
+    });
+  }
+};
+
+// GET MY INACTIVE LISTINGS
+const getMyInactiveListings = async (req, res) => {
+  try {
+    const listings = await Listing.find({
+      host: req.user._id,
+      isActive: false,
+    }).sort({ updatedAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: listings.length,
+      listings,
+    });
+  } catch (error) {
+    console.error("Get Inactive Listings Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch inactive listings",
+    });
+  }
+};
+
+// SOFT DELETE LISTING
 const deleteListing = async (req, res) => {
+  try {
+    const listing = await Listing.findById(req.params.id);
+
+    if (!listing || listing.isActive === false) {
+      return res.status(404).json({
+        success: false,
+        message: "Listing not found or already inactive",
+      });
+    }
+
+    if (listing.host.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not allowed to delete this listing",
+      });
+    }
+
+    listing.isActive = false;
+    await listing.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Property deactivated successfully. Booking history is preserved.",
+    });
+  } catch (error) {
+    console.error("Soft Delete Listing Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to deactivate listing",
+    });
+  }
+};
+
+// RESTORE LISTING
+const restoreListing = async (req, res) => {
   try {
     const listing = await Listing.findById(req.params.id);
 
@@ -176,50 +260,30 @@ const deleteListing = async (req, res) => {
     if (listing.host.toString() !== req.user._id.toString()) {
       return res.status(403).json({
         success: false,
-        message: "You are not allowed to delete this listing",
+        message: "You are not allowed to restore this listing",
       });
     }
 
-    await listing.deleteOne();
+    if (listing.isActive !== false) {
+      return res.status(400).json({
+        success: false,
+        message: "This property is already active",
+      });
+    }
 
-    res.status(200).json({
+    listing.isActive = true;
+    await listing.save();
+
+    return res.status(200).json({
       success: true,
-      message: "Listing deleted successfully",
+      message: "Property restored successfully",
+      listing,
     });
   } catch (error) {
-    console.error("Delete Listing Error:", error);
-    res.status(500).json({
+    console.error("Restore Listing Error:", error);
+    return res.status(500).json({
       success: false,
-      message: "Failed to delete listing",
-    });
-  }
-};
-
-module.exports = {
-  createListing,
-  getAllListings,
-  getSingleListing,
-  updateListing,
-  deleteListing,
-};
-
-// GET MY LISTINGS (LOGGED-IN HOST)
-const getMyListings = async (req, res) => {
-  try {
-    const listings = await Listing.find({
-      host: req.user._id,
-    }).sort({ createdAt: -1 });
-
-    res.status(200).json({
-      success: true,
-      count: listings.length,
-      listings,
-    });
-  } catch (error) {
-    console.error("Get My Listings Error:", error);
-    res.status(500).json({
-      success: false,
-      message: "Failed to fetch your listings",
+      message: "Failed to restore listing",
     });
   }
 };
@@ -228,7 +292,9 @@ module.exports = {
   createListing,
   getAllListings,
   getMyListings,
+  getMyInactiveListings,
   getSingleListing,
   updateListing,
   deleteListing,
+  restoreListing,
 };

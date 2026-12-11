@@ -35,15 +35,20 @@ const createBooking = async (req, res) => {
       });
     }
 
-    const listing = await Listing.findById(listingId);
+    // FIND ACTIVE LISTING
+    const listing = await Listing.findOne({
+      _id: listingId,
+      isActive: { $ne: false },
+    });
 
     if (!listing) {
       return res.status(404).json({
         success: false,
-        message: "Listing not found",
+        message: "This property is no longer available for booking",
       });
     }
 
+    // PREVENT HOST FROM BOOKING OWN PROPERTY
     if (listing.host.toString() === req.user._id.toString()) {
       return res.status(400).json({
         success: false,
@@ -51,6 +56,7 @@ const createBooking = async (req, res) => {
       });
     }
 
+    // CHECK MAXIMUM GUESTS
     if (guestsCount > listing.maxGuests) {
       return res.status(400).json({
         success: false,
@@ -182,4 +188,35 @@ module.exports = {
   createBooking,
   getMyBookings,
   cancelBooking,
+};
+
+// GET BOOKINGS FOR HOST
+const getHostBookings = async (req, res) => {
+  try {
+    const bookings = await Booking.find({
+      host: req.user._id,
+    })
+      .populate("listing")
+      .populate("guest", "name email")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: bookings.length,
+      bookings,
+    });
+  } catch (error) {
+    console.error("Get Host Bookings Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch host bookings",
+    });
+  }
+};
+module.exports = {
+  createBooking,
+  getMyBookings,
+  cancelBooking,
+  getHostBookings,
 };

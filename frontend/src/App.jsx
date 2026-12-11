@@ -19,6 +19,7 @@ import HostDashboard from "./pages/HostDashboard";
 import AddProperty from "./pages/AddProperty";
 import EditProperty from "./pages/EditProperty";
 import { useAuth } from "./context/AuthContext";
+import HostBookings from "./pages/HostBookings";
 import api from "./services/api";
 
 import "./App.css";
@@ -182,6 +183,15 @@ function Home() {
                 </Link>
               )}
 
+              {user?.role === "host" && (
+  <Link
+    to="/host/bookings"
+    className="dashboard-nav-link"
+  >
+    Host Bookings
+  </Link>
+)}
+
               {user?.role === "guest" && (
                 <Link
                   to="/my-bookings"
@@ -324,21 +334,26 @@ function Home() {
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/listings/:id" element={<PropertyDetails />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/my-bookings" element={<MyBookings />} />
-        <Route path="/host/dashboard" element={<HostDashboard />} />
-        <Route path="/host/add-property" element={<AddProperty />} />
-        <Route path="/host/edit-property/:id" element={<EditProperty />} />
-        <Route path="/host/add-property" element={<AddProperty />} />
-        <Route
-  path="/host/edit-property/:id"
-  element={<EditProperty />}
-/>
-      </Routes>
+     
+<Routes>
+  <Route path="/" element={<Home />} />
+  <Route path="/listings/:id" element={<PropertyDetails />} />
+
+  <Route path="/login" element={<Login />} />
+  <Route path="/register" element={<Register />} />
+
+  <Route path="/my-bookings" element={<MyBookings />} />
+
+  {/* HOST ROUTES */}
+  <Route path="/host/dashboard" element={<HostDashboard />} />
+  <Route path="/host/bookings" element={<HostBookings />} />
+  <Route path="/host/add-property" element={<AddProperty />} />
+  <Route
+    path="/host/edit-property/:id"
+    element={<EditProperty />}
+  />
+</Routes>
+
     </BrowserRouter>
   );
 }

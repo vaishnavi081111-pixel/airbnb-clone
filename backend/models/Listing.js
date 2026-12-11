@@ -1,4 +1,5 @@
 
+
 const mongoose = require("mongoose");
 
 const listingSchema = new mongoose.Schema(
@@ -76,6 +77,12 @@ const listingSchema = new mongoose.Schema(
     amenities: {
       type: [String],
       default: [],
+    },
+
+    // Soft delete field
+    isActive: {
+      type: Boolean,
+      default: true,
     },
 
     host: {
