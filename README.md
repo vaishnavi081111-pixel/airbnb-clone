@@ -1,10 +1,16 @@
 # Airbnb Clone – Full Stack MERN Project
 
-A full-stack Airbnb-inspired property listing and booking platform built using the MERN stack. The application allows guests to explore properties, make bookings, and submit reviews, while hosts can manage their properties and booking requests.
+A full-stack Airbnb-inspired property listing and booking platform built using the MERN stack. Guests can explore properties, search for stays, make bookings, and submit reviews, while hosts can manage their properties and bookings.
+
+## Live Demo
+
+- **Frontend:** https://airbnb-clone-frontend-ocqe.onrender.com
+- **Backend API:** https://airbnb-clone-o84s.onrender.com
+- **GitHub Repository:** https://github.com/vaishnavi081111-pixel/airbnb-clone
 
 ## Project Overview
 
-This project was developed as part of the SapphireIQ Student Internship Project.
+Developed as part of the SapphireIQ Student Internship Project.
 
 The application provides a property rental experience with separate functionality for guests and hosts, including property management, booking workflows, location maps, and guest reviews.
 
@@ -28,6 +34,7 @@ The application provides a property rental experience with separate functionalit
 ### APIs and Services
 - OpenStreetMap
 - Nominatim Geocoding API
+- Render (Deployment)
 
 ## Features
 
@@ -44,12 +51,12 @@ The application provides a property rental experience with separate functionalit
 - View property details
 - Search properties by location
 - Filter properties by category
-- Host can add, edit, and delete properties
+- Hosts can add, edit, and delete properties
 
 ### Booking Management
 - Book available properties
 - Select check-in and check-out dates
-- Manage guest bookings
+- View guest bookings
 - View booking details
 - Cancel bookings
 - Host booking management
@@ -126,13 +133,11 @@ cd backend
 npm install
 ```
 
-Create a `.env` file inside the backend folder and configure the environment variables required by the backend application.
-
-Example (use the exact variable names expected by your backend code):
+Create a `.env` file inside the backend folder:
 
 ```env
 PORT=5000
-MONGODB_URI=your_mongodb_connection_string
+MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_secret_key
 ```
 
@@ -142,7 +147,7 @@ Start the backend:
 npm run dev
 ```
 
-The backend runs on:
+Backend local URL:
 
 `http://localhost:5000`
 
@@ -153,28 +158,53 @@ Open another terminal:
 ```bash
 cd frontend
 npm install
+```
+
+Create a `.env` file inside the frontend folder:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+Start the frontend:
+
+```bash
 npm run dev
 ```
 
-The Vite development server will display its local URL in the terminal. Usually:
+The Vite development server will display its local URL in the terminal, usually:
 
 `http://localhost:5173`
 
-Make sure the frontend API configuration points to your running backend server.
+## Deployment
 
-## Environment Variables
+The application is deployed using Render.
 
-Do not commit your `.env` file or expose database credentials, JWT secrets, or API keys publicly.
+- Frontend is deployed as a Render Static Site.
+- Backend is deployed as a Render Web Service.
+- MongoDB Atlas is used for database hosting.
 
-Configure the required environment variables locally and on your deployment platform.
+Production frontend API configuration:
+
+```env
+VITE_API_URL=https://airbnb-clone-o84s.onrender.com/api
+```
+
+Configure the required environment variables in the deployment platform.
+
+## Environment Variables and Security
+
+- Never commit `.env` files to GitHub.
+- Do not expose MongoDB credentials or JWT secrets.
+- Configure environment variables separately for local development and production.
+- Keep database credentials secure.
 
 ## Future Improvements
 
-- Production deployment
 - Payment gateway integration
 - Email notifications
 - Advanced property filtering
-- Improved user experience and responsive design
+- Enhanced user experience and responsive design
 
 ## Author
 
@@ -182,9 +212,9 @@ Configure the required environment variables locally and on your deployment plat
 
 B.Tech – Electronics and Communication Engineering
 
-GitHub: [vaishnavi081111-pixel](https://github.com/vaishnavi081111-pixel)
+GitHub: https://github.com/vaishnavi081111-pixel
 
-Project Repository: [Airbnb Clone](https://github.com/vaishnavi081111-pixel/airbnb-clone)
+Project Repository: https://github.com/vaishnavi081111-pixel/airbnb-clone
 
 ---
 
