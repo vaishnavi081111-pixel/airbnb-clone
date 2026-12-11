@@ -8,6 +8,7 @@ import {
   XCircle,
   AlertTriangle,
 } from "lucide-react";
+
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -31,6 +32,11 @@ function MyBookings() {
   const [cancellingId, setCancellingId] = useState(null);
   const [bookingToCancel, setBookingToCancel] = useState(null);
 
+  const [reviewingId, setReviewingId] = useState(null);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
+
+  // FETCH BOOKINGS
   useEffect(() => {
     if (authLoading) return;
 
@@ -66,10 +72,12 @@ function MyBookings() {
     fetchBookings();
   }, [authLoading, isAuthenticated, user, navigate, showToast]);
 
+  // OPEN CANCELLATION MODAL
   const handleCancel = (booking) => {
     setBookingToCancel(booking);
   };
 
+  // CONFIRM BOOKING CANCELLATION
   const confirmCancellation = async () => {
     if (!bookingToCancel) return;
 
@@ -86,18 +94,26 @@ function MyBookings() {
       setBookings((previousBookings) =>
         previousBookings.map((booking) =>
           booking._id === bookingId
-            ? { ...booking, status: response.data.booking.status }
+            ? {
+                ...booking,
+                status: response.data.booking.status,
+              }
             : booking
         )
       );
 
       setBookingToCancel(null);
-      showToast("Your booking has been cancelled successfully.", "success");
+
+      showToast(
+        "Your booking has been cancelled successfully.",
+        "success"
+      );
     } catch (err) {
       console.error("Cancellation error:", err);
 
       const message =
-        err.response?.data?.message || "Could not cancel this booking.";
+        err.response?.data?.message ||
+        "Could not cancel this booking.";
 
       setError(message);
       showToast(message, "error");
@@ -106,6 +122,59 @@ function MyBookings() {
     }
   };
 
+  // SUBMIT PROPERTY REVIEW
+  const handleSubmitReview = async (bookingId) => {
+    if (!reviewComment.trim()) {
+      showToast("Please write a review.", "error");
+      return;
+    }
+
+    if (reviewComment.trim().length < 5) {
+      showToast(
+        "Review must contain at least 5 characters.",
+        "error"
+      );
+      return;
+    }
+
+    try {
+      setReviewingId(bookingId);
+
+      const response = await api.post("/reviews", {
+        bookingId,
+        rating: reviewRating,
+        comment: reviewComment.trim(),
+      });
+
+      setBookings((previousBookings) =>
+        previousBookings.map((booking) =>
+          booking._id === bookingId
+            ? { ...booking, hasReviewed: true }
+            : booking
+        )
+      );
+
+      setReviewComment("");
+      setReviewRating(5);
+
+      showToast(
+        response.data.message || "Review submitted successfully!",
+        "success"
+      );
+    } catch (err) {
+      console.error("Review submission error:", err);
+
+      showToast(
+        err.response?.data?.message ||
+          "Could not submit your review.",
+        "error"
+      );
+    } finally {
+      setReviewingId(null);
+    }
+  };
+
+  // LOADING SCREEN
   if (authLoading || loading) {
     return (
       <div className="my-bookings-message">
@@ -134,6 +203,7 @@ function MyBookings() {
 
       <main className="my-bookings-container">
         <h1>My Trips</h1>
+
         <p className="my-bookings-subtitle">
           Your upcoming and previous stays.
         </p>
@@ -145,10 +215,13 @@ function MyBookings() {
         {!error && bookings.length === 0 && (
           <div className="empty-bookings">
             <CalendarDays size={42} />
+
             <h2>No trips booked yet</h2>
+
             <p>
               When you book a stay, your trips will appear here.
             </p>
+
             <button onClick={() => navigate("/")}>
               Explore stays
             </button>
@@ -167,7 +240,10 @@ function MyBookings() {
               >
                 <div className="my-booking-image">
                   {image ? (
-                    <img src={image} alt={listing.title || "Property"} />
+                    <img
+                      src={image}
+                      alt={listing.title || "Property"}
+                    />
                   ) : (
                     <div className="my-booking-no-image">
                       No image available
@@ -178,10 +254,14 @@ function MyBookings() {
                 <div className="my-booking-info">
                   <div className="my-booking-heading">
                     <div>
-                      <h2>{listing.title || "Property unavailable"}</h2>
+                      <h2>
+                        {listing.title || "Property unavailable"}
+                      </h2>
+
                       <p className="my-booking-location">
                         <MapPin size={15} />
-                        {listing.location?.city || "Location unavailable"}
+                        {listing.location?.city ||
+                          "Location unavailable"}
                       </p>
                     </div>
 
@@ -211,7 +291,10 @@ function MyBookings() {
 
                   <div className="my-booking-footer">
                     <strong>
-                      ₹{Number(booking.totalPrice).toLocaleString("en-IN")}
+                      ₹
+                      {Number(booking.totalPrice).toLocaleString(
+                        "en-IN"
+                      )}
                     </strong>
 
                     {booking.status === "confirmed" && (
@@ -221,12 +304,68 @@ function MyBookings() {
                         disabled={cancellingId === booking._id}
                       >
                         <XCircle size={16} />
+
                         {cancellingId === booking._id
                           ? "Cancelling..."
                           : "Cancel booking"}
                       </button>
                     )}
                   </div>
+
+{/* REVIEW SECTION */}
+{booking.status === "confirmed" &&
+  new Date(booking.checkOut) <= new Date() && (
+    <div className="booking-review-section">
+      {booking.hasReviewed ? (
+        <p className="review-submitted-message">
+          ✓ You have already reviewed this property.
+        </p>
+      ) : (
+        <div className="booking-review-form">
+          <h3>How was your stay?</h3>
+
+          <div className="review-stars">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <button
+                key={star}
+                type="button"
+                className={
+                  star <= reviewRating
+                    ? "review-star active"
+                    : "review-star"
+                }
+                onClick={() => setReviewRating(star)}
+                aria-label={`Rate ${star} out of 5`}
+              >
+                ★
+              </button>
+            ))}
+          </div>
+
+          <textarea
+            placeholder="Share your experience..."
+            value={reviewComment}
+            onChange={(e) => setReviewComment(e.target.value)}
+            minLength={5}
+            maxLength={1000}
+            rows={3}
+          />
+
+          <button
+            type="button"
+            className="submit-review-button"
+            onClick={() => handleSubmitReview(booking._id)}
+            disabled={reviewingId === booking._id}
+          >
+            {reviewingId === booking._id
+              ? "Submitting..."
+              : "Submit Review"}
+          </button>
+        </div>
+      )}
+    </div>
+  )}
+
                 </div>
               </article>
             );
@@ -246,12 +385,15 @@ function MyBookings() {
               <AlertTriangle size={28} />
             </div>
 
-            <h2 id="cancel-dialog-title">Cancel this booking?</h2>
+            <h2 id="cancel-dialog-title">
+              Cancel this booking?
+            </h2>
 
             <p>
               Are you sure you want to cancel your stay at{" "}
               <strong>
-                {bookingToCancel.listing?.title || "this property"}
+                {bookingToCancel.listing?.title ||
+                  "this property"}
               </strong>
               ? This action cannot be undone.
             </p>
@@ -272,7 +414,9 @@ function MyBookings() {
                 onClick={confirmCancellation}
                 disabled={cancellingId !== null}
               >
-                {cancellingId ? "Cancelling..." : "Yes, cancel"}
+                {cancellingId
+                  ? "Cancelling..."
+                  : "Yes, cancel"}
               </button>
             </div>
           </div>

@@ -39,6 +39,12 @@ function PropertyDetails() {
   const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingError, setBookingError] = useState("");
 
+  // REVIEW STATES
+  const [reviews, setReviews] = useState([]);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [reviewsError, setReviewsError] = useState("");
+
+  // FETCH PROPERTY
   useEffect(() => {
     let isMounted = true;
 
@@ -74,6 +80,41 @@ function PropertyDetails() {
     };
   }, [id]);
 
+  // FETCH PROPERTY REVIEWS
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchReviews = async () => {
+      try {
+        setReviewsLoading(true);
+        setReviewsError("");
+
+        const response = await api.get(`/reviews/${id}`);
+
+        if (isMounted) {
+          setReviews(response.data.reviews || []);
+        }
+      } catch (err) {
+        console.error("Error fetching reviews:", err);
+
+        if (isMounted) {
+          setReviewsError("Unable to load reviews.");
+        }
+      } finally {
+        if (isMounted) {
+          setReviewsLoading(false);
+        }
+      }
+    };
+
+    fetchReviews();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [id]);
+
+  // BOOKING PRICE CALCULATION
   const nights =
     checkIn && checkOut
       ? Math.round(
@@ -88,6 +129,18 @@ function PropertyDetails() {
       ? nights * Number(property?.pricePerNight || 0)
       : 0;
 
+  // AVERAGE REVIEW RATING
+  const averageRating =
+    reviews.length > 0
+      ? (
+          reviews.reduce(
+            (total, review) => total + Number(review.rating),
+            0
+          ) / reviews.length
+        ).toFixed(1)
+      : null;
+
+  // BOOK PROPERTY
   const handleBooking = async () => {
     setBookingError("");
 
@@ -105,7 +158,7 @@ function PropertyDetails() {
 
     if (!checkIn || !checkOut) {
       const message = "Please select check-in and check-out dates.";
-      setBookingError(message);
+      setBookingError(message, "error");
       showToast(message, "error");
       return;
     }
@@ -273,7 +326,7 @@ function PropertyDetails() {
               </>
             )}
 
-                        <div className="details-divider" />
+            <div className="details-divider" />
 
             <h3>Where you'll be</h3>
 
@@ -285,6 +338,70 @@ function PropertyDetails() {
               coordinates={location.coordinates}
               title={property.title}
             />
+
+            {/* PROPERTY REVIEWS SECTION */}
+            <div className="details-divider" />
+
+            <section className="property-reviews-section">
+              <h2>Guest Reviews</h2>
+
+              {reviewsLoading ? (
+                <p>Loading reviews...</p>
+              ) : reviewsError ? (
+                <p className="reviews-error">{reviewsError}</p>
+              ) : reviews.length === 0 ? (
+                <p className="no-reviews">
+                  No reviews yet. Be the first guest to review this property!
+                </p>
+              ) : (
+                <>
+                  <div className="reviews-summary">
+                    <h3>
+                      ★ {averageRating} / 5
+                    </h3>
+
+                    <p>
+                      Based on {reviews.length}{" "}
+                      {reviews.length === 1 ? "review" : "reviews"}
+                    </p>
+                  </div>
+
+                  <div className="reviews-list">
+                    {reviews.map((review) => (
+                      <article
+                        className="property-review-card"
+                        key={review._id}
+                      >
+                        <div className="review-card-header">
+                          <h4>
+                            {review.guest?.name || "Guest"}
+                          </h4>
+
+                          <span className="review-card-rating">
+                            {"★".repeat(Number(review.rating))}
+                            {"☆".repeat(5 - Number(review.rating))}
+                          </span>
+                        </div>
+
+                        <p className="review-card-date">
+                          {new Date(
+                            review.createdAt
+                          ).toLocaleDateString("en-IN", {
+                            day: "numeric",
+                            month: "long",
+                            year: "numeric",
+                          })}
+                        </p>
+
+                        <p className="review-card-comment">
+                          {review.comment}
+                        </p>
+                      </article>
+                    ))}
+                  </div>
+                </>
+              )}
+            </section>
           </section>
 
           <aside className="booking-card">

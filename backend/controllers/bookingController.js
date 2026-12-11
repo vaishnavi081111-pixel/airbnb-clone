@@ -1,7 +1,7 @@
 
 const Booking = require("../models/Booking");
 const Listing = require("../models/Listing");
-
+const Review = require("../models/Review");
 // CREATE BOOKING
 const createBooking = async (req, res) => {
   try {
@@ -115,6 +115,7 @@ const createBooking = async (req, res) => {
 };
 
 // GET MY BOOKINGS
+
 const getMyBookings = async (req, res) => {
   try {
     const bookings = await Booking.find({
@@ -124,10 +125,27 @@ const getMyBookings = async (req, res) => {
       .populate("host", "name email")
       .sort({ createdAt: -1 });
 
+    // Find reviews already submitted for these bookings
+    const reviews = await Review.find({
+      booking: { $in: bookings.map((booking) => booking._id) },
+      guest: req.user._id,
+    }).select("booking");
+
+    // Store reviewed booking IDs
+    const reviewedBookingIds = new Set(
+      reviews.map((review) => review.booking.toString())
+    );
+
+    // Add hasReviewed to every booking
+    const updatedBookings = bookings.map((booking) => ({
+      ...booking.toObject(),
+      hasReviewed: reviewedBookingIds.has(booking._id.toString()),
+    }));
+
     return res.status(200).json({
       success: true,
-      count: bookings.length,
-      bookings,
+      count: updatedBookings.length,
+      bookings: updatedBookings,
     });
   } catch (error) {
     console.error("Get My Bookings Error:", error);
@@ -138,6 +156,7 @@ const getMyBookings = async (req, res) => {
     });
   }
 };
+
 
 // CANCEL BOOKING
 const cancelBooking = async (req, res) => {

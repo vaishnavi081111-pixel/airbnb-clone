@@ -72,6 +72,9 @@ function Home() {
   const [searchFilters, setSearchFilters] = useState(null);
   const [activeCategory, setActiveCategory] = useState("All stays");
 
+  // Profile dropdown state
+  const [profileOpen, setProfileOpen] = useState(false);
+
   useEffect(() => {
     let isMounted = true;
 
@@ -88,7 +91,9 @@ function Home() {
           location: [
             listing.location?.city,
             listing.location?.country,
-          ].filter(Boolean).join(", "),
+          ]
+            .filter(Boolean)
+            .join(", "),
           title: listing.title,
           description: listing.description,
           price: listing.pricePerNight,
@@ -130,6 +135,7 @@ function Home() {
   };
 
   const handleLogout = () => {
+    setProfileOpen(false);
     logout();
     navigate("/", { replace: true });
   };
@@ -158,6 +164,9 @@ function Home() {
     setActiveCategory("All stays");
   };
 
+  const profileInitial =
+    user?.name?.trim()?.charAt(0)?.toUpperCase() || "U";
+
   return (
     <div className="home-page">
       <header className="navbar">
@@ -184,13 +193,13 @@ function Home() {
               )}
 
               {user?.role === "host" && (
-  <Link
-    to="/host/bookings"
-    className="dashboard-nav-link"
-  >
-    Host Bookings
-  </Link>
-)}
+                <Link
+                  to="/host/bookings"
+                  className="dashboard-nav-link"
+                >
+                  Host Bookings
+                </Link>
+              )}
 
               {user?.role === "guest" && (
                 <Link
@@ -201,17 +210,89 @@ function Home() {
                 </Link>
               )}
 
-              <span className="nav-user-name">
-                Hi, {user?.name?.split(" ")[0]}
-              </span>
+              {/* Profile dropdown */}
+              <div className="profile-menu-container">
+                <button
+                  type="button"
+                  className="profile-trigger"
+                  onClick={() => setProfileOpen((prev) => !prev)}
+                  aria-label="Open profile menu"
+                  aria-expanded={profileOpen}
+                >
+                  <span className="profile-avatar">
+                    {profileInitial}
+                  </span>
 
-              <button
-                type="button"
-                className="login-button"
-                onClick={handleLogout}
-              >
-                Log out
-              </button>
+                  <span className="profile-menu-lines">
+                    <span></span>
+                    <span></span>
+                  </span>
+                </button>
+
+                {profileOpen && (
+                  <div className="profile-dropdown">
+                    <div className="profile-dropdown-header">
+                      <div className="profile-dropdown-avatar">
+                        {profileInitial}
+                      </div>
+
+                      <div className="profile-dropdown-user">
+                        <h3>{user?.name || "User"}</h3>
+                        <p>
+                          {user?.email || "Email unavailable"}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="profile-dropdown-divider"></div>
+
+                    <div className="profile-detail">
+                      <span>Account type</span>
+                      <strong>
+                        {user?.role === "host" ? "Host" : "Guest"}
+                      </strong>
+                    </div>
+
+                    <div className="profile-dropdown-divider"></div>
+
+                    {user?.role === "host" ? (
+                      <>
+                        <Link
+                          to="/host/dashboard"
+                          className="profile-dropdown-link"
+                          onClick={() => setProfileOpen(false)}
+                        >
+                          Host Dashboard
+                        </Link>
+
+                        <Link
+                          to="/host/bookings"
+                          className="profile-dropdown-link"
+                          onClick={() => setProfileOpen(false)}
+                        >
+                          Host Bookings
+                        </Link>
+                      </>
+                    ) : (
+                      <Link
+                        to="/my-bookings"
+                        className="profile-dropdown-link"
+                        onClick={() => setProfileOpen(false)}
+                      >
+                        My Bookings
+                      </Link>
+                    )}
+
+                    <button
+                      type="button"
+                      className="profile-logout-button"
+                      onClick={handleLogout}
+                    >
+                      Log out
+                    </button>
+                  </div>
+                )}
+              </div>
             </>
           ) : (
             <>
@@ -334,26 +415,24 @@ function Home() {
 function App() {
   return (
     <BrowserRouter>
-     
-<Routes>
-  <Route path="/" element={<Home />} />
-  <Route path="/listings/:id" element={<PropertyDetails />} />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/listings/:id" element={<PropertyDetails />} />
 
-  <Route path="/login" element={<Login />} />
-  <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
-  <Route path="/my-bookings" element={<MyBookings />} />
+        <Route path="/my-bookings" element={<MyBookings />} />
 
-  {/* HOST ROUTES */}
-  <Route path="/host/dashboard" element={<HostDashboard />} />
-  <Route path="/host/bookings" element={<HostBookings />} />
-  <Route path="/host/add-property" element={<AddProperty />} />
-  <Route
-    path="/host/edit-property/:id"
-    element={<EditProperty />}
-  />
-</Routes>
-
+        {/* HOST ROUTES */}
+        <Route path="/host/dashboard" element={<HostDashboard />} />
+        <Route path="/host/bookings" element={<HostBookings />} />
+        <Route path="/host/add-property" element={<AddProperty />} />
+        <Route
+          path="/host/edit-property/:id"
+          element={<EditProperty />}
+        />
+      </Routes>
     </BrowserRouter>
   );
 }
