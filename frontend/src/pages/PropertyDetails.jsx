@@ -11,6 +11,7 @@ import {
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import PropertyMap from "../components/PropertyMap";
 
 function getTodayDate() {
   const today = new Date();
@@ -271,6 +272,19 @@ function PropertyDetails() {
                 </div>
               </>
             )}
+
+                        <div className="details-divider" />
+
+            <h3>Where you'll be</h3>
+
+            <p className="details-description">
+              {location.address}, {location.city}, {location.country}
+            </p>
+
+            <PropertyMap
+              coordinates={location.coordinates}
+              title={property.title}
+            />
           </section>
 
           <aside className="booking-card">

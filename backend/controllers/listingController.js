@@ -1,6 +1,78 @@
 
 const Listing = require("../models/Listing");
 
+// Store the time of the last geocoding request
+let lastGeocodingRequest = 0;
+
+// GET COORDINATES FROM ADDRESS
+const getCoordinates = async (location) => {
+  try {
+    // Reuse coordinates if this address is already saved
+    const existingListing = await Listing.findOne({
+      "location.address": location.address,
+      "location.city": location.city,
+      "location.country": location.country,
+      "location.coordinates.lat": { $exists: true },
+      "location.coordinates.lng": { $exists: true },
+    });
+
+    if (existingListing) {
+      return existingListing.location.coordinates;
+    }
+
+    // Respect Nominatim's one-request-per-second limit
+    const elapsed = Date.now() - lastGeocodingRequest;
+    const waitTime = Math.max(0, 1000 - elapsed);
+
+    if (waitTime > 0) {
+      await new Promise((resolve) => setTimeout(resolve, waitTime));
+    }
+
+    const address = `${location.address}, ${location.city}, ${location.country}`;
+
+    const params = new URLSearchParams({
+      q: address,
+      format: "jsonv2",
+      limit: "1",
+    });
+
+    lastGeocodingRequest = Date.now();
+
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/search?${params}`,
+      {
+        headers: {
+          "User-Agent":
+            "AirbnbCloneStudentProject/1.0 (https://github.com/vaishnavi081111-pixel/airbnb-clone)",
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Location service is temporarily unavailable");
+    }
+
+    const results = await response.json();
+
+    if (!results.length) {
+      return null;
+    }
+
+    const lat = Number(results[0].lat);
+    const lng = Number(results[0].lon);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      return null;
+    }
+
+    return { lat, lng };
+  } catch (error) {
+    console.error("Geocoding Error:", error.message);
+    throw error;
+  }
+};
+
+
 // CREATE LISTING
 const createListing = async (req, res) => {
   try {
@@ -32,20 +104,34 @@ const createListing = async (req, res) => {
       });
     }
 
-    const listing = await Listing.create({
-      title,
-      description,
-      location,
-      pricePerNight,
-      images,
-      propertyType,
-      maxGuests,
-      bedrooms,
-      bathrooms,
-      amenities,
-      host: req.user._id,
-      isActive: true,
-    });
+    
+const coordinates = await getCoordinates(location);
+
+if (!coordinates) {
+  return res.status(400).json({
+    success: false,
+    message:
+      "Could not find this property location. Please check the address and try again.",
+  });
+}
+
+const listing = await Listing.create({
+  title,
+  description,
+  location: {
+    ...location,
+    coordinates,
+  },
+  pricePerNight,
+  images,
+  propertyType,
+  maxGuests,
+  bedrooms,
+  bathrooms,
+  amenities,
+  host: req.user._id,
+  isActive: true,
+});
 
     return res.status(201).json({
       success: true,
